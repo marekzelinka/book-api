@@ -3,7 +3,7 @@ from datetime import datetime
 import strawberry
 
 from app.data import authors_db, books_db
-from app.models import Author, Book, CreateAuthorInput, CreateBookInput
+from app.models import Author, Book, CreateAuthorInput, CreateBookInput, UpdateBookInput
 
 
 @strawberry.type
@@ -63,6 +63,18 @@ class Mutation:
         books_db.append(new_book)
 
         return new_book
+
+    @strawberry.mutation
+    def update_book(self, id: int, input: UpdateBookInput) -> Book:
+        book = next((book for book in books_db if book.id == id), None)
+        if not book:
+            raise Exception(f"Book with ID {id!r} not found")
+
+        for field, value in strawberry.asdict(input).items():
+            if value is not None:
+                setattr(book, field, value)
+
+        return book
 
 
 schema = strawberry.Schema(query=Query, mutation=Mutation)

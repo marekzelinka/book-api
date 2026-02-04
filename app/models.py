@@ -1,9 +1,9 @@
 from datetime import datetime
 
-import strawberry as sb
+import strawberry
 
 
-@sb.type
+@strawberry.type
 class Author:
     id: int
     name: str
@@ -11,21 +11,21 @@ class Author:
     bio: str | None = None
     created_at: datetime
 
-    @sb.field
+    @strawberry.field
     def books(self) -> list["Book"]:  # noqa: UP037
-        from app.main import books_db
+        from app.data import books_db
 
         return [book for book in books_db if book.author_id == self.id]
 
 
-@sb.input
+@strawberry.input
 class CreateAuthorInput:
     name: str
     email: str
     bio: str | None = None
 
 
-@sb.type
+@strawberry.type
 class Book:
     id: int
     title: str
@@ -34,16 +34,16 @@ class Book:
     page_count: int
     author_id: int
 
-    @sb.field
+    @strawberry.field
     def author(self) -> Author | None:
-        from app.main import authors_db
+        from app.data import authors_db
 
         return next(
             (author for author in authors_db if author.id == self.author_id), None
         )
 
 
-@sb.input
+@strawberry.input
 class CreateBookInput:
     title: str
     isbn: str
@@ -52,7 +52,7 @@ class CreateBookInput:
     author_id: int
 
 
-@sb.input
+@strawberry.input
 class UpdateBookInput:
     title: str | None = None
     isbn: str | None = None
